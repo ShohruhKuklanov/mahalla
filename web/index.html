@@ -219,6 +219,18 @@
   #mapBtn{margin-left:8px;min-height:40px;padding:0 14px;font-weight:800;font-size:13px;color:var(--ink);pointer-events:auto}
   @media (max-width:520px){ #mapBtn span{display:none} }
   body.walking #mapBtn{display:none}
+  #lblBtn{margin-left:8px;min-height:40px;padding:0 14px;font-weight:800;font-size:13px;color:var(--ink);pointer-events:auto}
+  @media (max-width:520px){ #lblBtn span{display:none} }
+  body.walking #lblBtn{display:none}
+  .lblBtn.off{opacity:.6;text-decoration:line-through}
+  #lblPop{position:fixed;z-index:30;top:64px;left:50%;transform:translateX(-50%);width:min(300px,92vw);padding:14px 16px;border-radius:18px;background:rgba(18,20,40,.94);border:1px solid rgba(255,255,255,.16);color:#fff;box-shadow:0 14px 34px rgba(0,0,0,.4);font:600 14px/1.3 Manrope,system-ui,sans-serif}
+  #lblPop b{display:block;margin-bottom:8px;font-size:15px}
+  #lblPop label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;cursor:pointer}
+  #lblPop input{width:20px;height:20px;accent-color:#e9a63b}
+  #lblPop small{flex-basis:100%;padding-left:28px;color:rgba(255,255,255,.6);font-size:12px;font-weight:500}
+  #lblPop .lp-row{display:flex;gap:8px;margin-top:8px}
+  #lblPop .lp-row button{flex:1;min-height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font:700 12.5px/1.2 Manrope,system-ui,sans-serif}
+  #lblPop :focus-visible{outline:3px solid #e9a63b;outline-offset:2px}
   #miniMap{position:absolute;left:16px;bottom:16px;width:170px;height:170px;border-radius:50%;border:3px solid rgba(255,255,255,.85);box-shadow:0 8px 24px rgba(0,0,0,.4);pointer-events:auto;cursor:pointer;background:#1f2b25}
   body.touch #miniMap{bottom:auto;top:150px;left:12px;width:116px;height:116px}
   #mapFull{position:fixed;inset:0;z-index:30;background:rgba(8,10,16,.72);display:flex;align-items:center;justify-content:center;padding:12px}
@@ -279,6 +291,10 @@
   #qDone .qd-e{font-size:12.5px;color:#ffd2cb;margin-top:6px} #qDone .qd-b{display:flex;gap:8px;justify-content:center;margin-top:12px}
   body.driving #walkRun{display:none}
   @media (max-width:700px){ #actBtn{bottom:190px;right:14px;font-size:14px} #dlg{bottom:180px} #qTrack{top:64px} }
+  #seatBar{position:absolute;right:18px;bottom:104px;display:flex;gap:8px;pointer-events:auto}
+  #seatBar button{min-height:46px;padding:0 14px;border-radius:23px;background:rgba(18,20,40,.82);border:1px solid rgba(255,255,255,.2);color:#fff;font:800 13.5px/1 Manrope,system-ui,sans-serif;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+  #seatBar button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  @media (max-width:700px){ #seatBar{bottom:266px;right:14px;flex-direction:column;align-items:flex-end} }
   /* ---------- city chat ---------- */
   #chatBtn{margin-left:8px;min-height:40px;padding:0 12px;font-weight:800;font-size:13px;color:var(--ink);pointer-events:auto;position:relative}
   #chatBadge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--danger);color:#fff;font:800 11px/18px Manrope,sans-serif;font-style:normal}
@@ -307,6 +323,9 @@
   .wlbl::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#7fe0c9;margin-right:6px;vertical-align:1px}
   .wlbl.drv::before{background:var(--gold)}
   body.hero #wlabels{opacity:0}
+  body.noPeople #wlabels .wlbl:not(.me){visibility:hidden}
+  body.noPeople #wlabels .wlbl:not(.me) .bub{visibility:visible}
+  body.noPlaces .plbl{display:none!important}
   /* ---------- welcome screen over the living city ---------- */
   body.hero #labels{opacity:0} body.hero .plbl{pointer-events:none}
   #labels{transition:opacity .6s}
@@ -524,6 +543,7 @@
   <button type="button" class="cap mini" id="chatBtn" aria-expanded="false" aria-controls="chatBox" title="Chat (T)">💬 <span>Chat</span><i id="chatBadge" hidden></i></button>
   <button type="button" class="cap mini" id="avChip" title="Obrazim" aria-label="Obrazim: 3D avatarni yaratish yoki o‘zgartirish">🧍 <span>Obrazim</span></button>
   <button type="button" class="cap mini" id="mapBtn" title="Shahar xaritasi (M)" aria-label="Shahar xaritasi">🗺 <span>Xarita</span></button>
+  <button type="button" class="cap mini lblBtn" id="lblBtn" title="Nomlarni ko‘rsatish / yashirish (N)" aria-label="Nomlarni ko‘rsatish yoki yashirish" aria-expanded="false" aria-controls="lblPop">🏷 <span>Nomlar</span></button>
   <div class="spacer"></div>
   <div class="cap mini" id="fps">— fps</div>
 </div>
@@ -571,6 +591,13 @@
     </div>
   </div>
 </div>
+<div id="lblPop" hidden role="dialog" aria-label="Nomlar">
+  <b>🏷 Nomlar</b>
+  <label><input type="checkbox" data-lbl="places"> Joy nomlari <small>Port, Aeroport, Avtosalon, Ring, Bog‘</small></label>
+  <label><input type="checkbox" data-lbl="owners"> Bino nomlari va egalari</label>
+  <label><input type="checkbox" data-lbl="people"> Odamlar nomlari</label>
+  <div class="lp-row"><button type="button" data-lblall="0">Hammasini yashirish</button><button type="button" data-lblall="1">Hammasini ko‘rsatish</button></div>
+</div>
 <div id="chatBox" hidden role="region" aria-label="Shahar chati">
   <div class="ch-h"><b>💬 Shahar chati</b><button type="button" id="chatClose" aria-label="Chatni yopish">✕</button></div>
   <ul id="chatLog" role="log" aria-live="polite" aria-relevant="additions"></ul>
@@ -592,7 +619,7 @@
   </div>
 </div>
 <div id="walkHud">
-  <div class="wk-bar"><button id="walkExit" title="Piyoda rejimdan chiqish">✕ Chiqish</button><button id="walkSwap" title="Obrazni o‘zgartirish">👤 Obraz</button><button id="walkQuests" title="Vazifalar (Q)" aria-label="Vazifalar ro‘yxati">📜 Vazifalar</button><button id="walkChat" title="Chat (T)" aria-label="Chat">💬 Chat</button><button id="walkMap" title="Xarita (M)" aria-label="Shahar xaritasi">🗺 Xarita</button><button id="walkRun" title="Yugurish" aria-label="Yugurish">🏃</button><button id="walkJump" title="Sakrash (Tab)" aria-label="Sakrash">⤒ Sakrash</button></div>
+  <div class="wk-bar"><button id="walkExit" title="Piyoda rejimdan chiqish">✕ Chiqish</button><button id="walkSwap" title="Obrazni o‘zgartirish">👤 Obraz</button><button id="walkQuests" title="Vazifalar (Q)" aria-label="Vazifalar ro‘yxati">📜 Vazifalar</button><button id="walkChat" title="Chat (T)" aria-label="Chat">💬 Chat</button><button id="walkMap" title="Xarita (M)" aria-label="Shahar xaritasi">🗺 Xarita</button><button id="walkLbl" class="lblBtn" title="Nomlar (N)" aria-label="Nomlarni ko‘rsatish yoki yashirish" aria-expanded="false" aria-controls="lblPop">🏷 Nomlar</button><button id="walkRun" title="Yugurish" aria-label="Yugurish">🏃</button><button id="walkJump" title="Sakrash (Tab)" aria-label="Sakrash">⤒ Sakrash</button></div>
   <canvas id="miniMap" hidden role="img" aria-label="Kichik xarita: siz va atrofdagi odamlar. Bosing — katta xarita"></canvas>
   <div id="qTrack" hidden role="status" aria-live="polite"><div class="qt-t"></div><div class="qt-s"></div><div class="qt-d"></div></div>
   <div id="speedo" hidden aria-live="off"><b>0</b><span>km/soat</span><em id="gear" title="Uzatma">1</em><div id="nitroBar" title="Nitro (Shift yoki N)"><s></s></div></div>
@@ -600,6 +627,7 @@
   <div id="raceHud" hidden aria-live="polite"><div class="rh-t">🏁 Susambil Ring</div><div class="rh-now">0:00.00</div><div class="rh-row"><span>Oxirgi: <b class="rh-last">—</b></span><span>Rekord: <b class="rh-best">—</b></span></div><div class="rh-msg"></div></div>
   <button type="button" id="nitroBtn" aria-label="Nitro">🔥 Nitro</button>
   <button type="button" id="actBtn" hidden></button>
+  <div id="seatBar" hidden><button type="button" id="seatLie"></button><button type="button" id="seatView"></button></div>
   <div id="dlg" hidden role="dialog" aria-labelledby="dlgName" aria-describedby="dlgText"><div class="dlg-n" id="dlgName"></div><div class="dlg-t" id="dlgText"></div><div class="dlg-b" id="dlgBtns"></div></div>
   <div id="qLog" hidden role="dialog" aria-labelledby="qLogT"><div class="ql-h"><h3 id="qLogT">Vazifalar</h3><button type="button" id="qLogClose" aria-label="Yopish">✕</button></div><ul id="qLogList"></ul><p class="ql-n">Odamlar tepasidagi <b>!</b> — sizga vazifasi bor, <b>?</b> — sizni kutyapti. Oltin nur va bosh ustidagi strelka yo‘l ko‘rsatadi.</p></div>
   <div id="qDone" hidden role="alert"><div class="qd-k">🎉 Vazifa bajarildi</div><div class="qd-t"></div><div class="qd-r"></div><div class="qd-e"></div><div class="qd-b"><button type="button" class="btn qd-x" hidden>Qayta urinish</button><button type="button" class="btn qd-c">Yopish</button></div></div>
@@ -2168,10 +2196,12 @@ function addTree(x, z, s, kind = 'broad', color = null){
 const flushTrees = () => { for (const k in TREES){ TREES[k].near.flush(); TREES[k].far.flush(); } };
 const treeCasters = () => Object.values(TREES).flatMap(t => t.near.meshes());
 
-// park trees
+// park trees (none on the lounge deck; the random numbers a tree would take are still drawn, so the rest of the city stays as it was)
+const LOUNGE = { x: parkC.x + 19, z: parkC.z - 19, hw: 5.2, hd: 4.6 };
 for (let i=0;i<190;i++){
   const x = lerp(parkMin.x+3, parkMax.x-3, rnd()), z = lerp(parkMin.z+3, parkMax.z-3, rnd());
   if (Math.hypot(x-parkC.x, z-parkC.z) < 16 || Math.abs(x-parkC.x)<4 || Math.abs(z-parkC.z)<4) continue;
+  if (Math.abs(x - LOUNGE.x) < LOUNGE.hw + 1.4 && Math.abs(z - LOUNGE.z) < LOUNGE.hd + 1.4){ for (let k = 0; k < 5; k++) rnd(); continue; }
   addTree(x,z,0.9+rnd()*0.6);
 }
 // street trees along block edges (denser in the old centre)
@@ -4592,6 +4622,313 @@ function realLook(p, shirt, pants, skin){
   p.real3 = { Skin: sk, Shirt: [shirt.r, shirt.g, shirt.b], Pants: [pants.r, pants.g, pants.b], Hair: [hc.r, hc.g, hc.b] };
 }
 
+// =================== SEATS: sofas, armchairs, benches and loungers to sit or lie on ===================
+// Each seat has spots. Walk up to one and press E (or the gold button): you sit down, and the camera moves to your
+// eyes (C switches to a view from outside). On a sofa or a lounger R lies you down. E, W or the joystick stands you up.
+// The pose is put on top of the idle animation after it plays: hips, knees and elbows bend about the body's own axes.
+// Others see it too: the position goes out with mode 'sit' or 'lie' (src/presence.ts).
+const SEATS = (() => {
+  const list = [];                 // { name, x, z, yaw, top, depth, spots: [u…], lie: { len } | null, lieOnly }
+  const G = 0.32;                  // the park lawn
+  const fabric = (n, c) => stdMat(n, { dt: noiseTex(n + 'T', c, 0.16, 128, 2), spec: new C3(.05, .05, .05) });
+  const M = {
+    sofa: fabric('seatSofa', '#c9b79c'), cush: fabric('seatCush', '#e4d8c4'), green: fabric('seatGreen', '#4f7a63'),
+    wood: stdMat('seatWood', { dt: noiseTex('seatWoodT', '#8a6444', 0.22, 128, 1), spec: new C3(.15, .12, .1), power: 40 }),
+    dark: stdMat('seatDark', { diffuse: hex('#2b2d31'), spec: new C3(.3, .3, .3), power: 60 }),
+    deck: stdMat('seatDeck', { dt: noiseTex('seatDeckT', '#a57e57', 0.2, 256, 1) }),
+    rug: fabric('seatRug', '#9c4a3a'), white: fabric('seatWhite', '#f1eee6'), glass: stdMat('seatGlass', { diffuse: hex('#cfe3ea'), spec: new C3(.8, .8, .8), power: 120 }),
+    lamp: stdMat('seatLamp', { diffuse: hex('#fff1cf'), emissive: hex('#ffd58a') }),
+    plant: stdMat('seatPlant', { diffuse: hex('#3f7a3a') }),
+  };
+  M.glass.alpha = 0.55; M.deck.diffuseTexture.uScale = 4; M.deck.diffuseTexture.vScale = 4;
+  // one piece of furniture: boxes (and rounded rolls) in its own frame, x across, z forward, merged per material
+  function piece(name, x, y, z, yaw, parts){
+    const node = new B.TransformNode(name, scene); node.position.set(x, y, z); node.rotation.y = yaw;
+    const byMat = new Map();
+    for (const p of parts){
+      const m = p.cyl ? B.MeshBuilder.CreateCylinder(name, { diameter: p.d, height: p.h, tessellation: 18 }, scene)
+                      : p.cap ? B.MeshBuilder.CreateCapsule(name, { radius: p.r, height: p.l, tessellation: 14, subdivisions: 2 }, scene)
+                      : B.MeshBuilder.CreateBox(name, { width: p.w, height: p.h, depth: p.d }, scene);
+      m.position.set(p.x || 0, p.y || 0, p.z || 0);
+      if (p.rx) m.rotation.x = p.rx; if (p.rz) m.rotation.z = p.rz;
+      (byMat.get(p.m) || byMat.set(p.m, []).get(p.m)).push(m);
+    }
+    for (const [mat, ms] of byMat){
+      const mm = ms.length > 1 ? B.Mesh.MergeMeshes(ms, true, true) : ms[0];
+      mm.material = mat; mm.parent = node; mm.isPickable = false; mm.receiveShadows = true; casts.push(mm);
+    }
+    return node;
+  }
+  const casts = [];
+  // the world box a piece covers (furniture stands square to the axes), so walkers go round it
+  const block = (x, z, yaw, w, d) => { const sw = Math.abs(Math.sin(yaw)) > 0.5; const hx = (sw ? d : w)/2, hz = (sw ? w : d)/2; WALL_RECTS.push({ x0: x - hx + 0.15, x1: x + hx - 0.15, z0: z - hz + 0.15, z1: z + hz - 0.15 }); };
+  // a sofa of n places (n = 1: an armchair)
+  function sofa(x, y, z, yaw, n, mat){
+    const W = n === 1 ? 0.95 : 0.72*n + 0.5, D = 0.92, sw = W - 0.36, legs = [];
+    for (const lx of [-W/2 + 0.1, W/2 - 0.1]) for (const lz of [-D/2 + 0.1, D/2 - 0.1]) legs.push({ w: 0.06, h: 0.1, d: 0.06, x: lx, y: 0.05, z: lz, m: M.wood });
+    const parts = [...legs,
+      { w: W, h: 0.22, d: D, y: 0.19, m: mat },                                          // base
+      { w: W, h: 0.5, d: 0.2, y: 0.55, z: -D/2 + 0.1, m: mat },                          // back
+      { w: 0.18, h: 0.3, d: D, x: -W/2 + 0.09, y: 0.5, m: mat }, { w: 0.18, h: 0.3, d: D, x: W/2 - 0.09, y: 0.5, m: mat },   // arms
+      { cap: 1, r: 0.09, l: D, x: -W/2 + 0.09, y: 0.65, rx: Math.PI/2, m: mat }, { cap: 1, r: 0.09, l: D, x: W/2 - 0.09, y: 0.65, rx: Math.PI/2, m: mat },
+    ];
+    const cw = sw/n;
+    for (let i = 0; i < n; i++){
+      const cx = -sw/2 + cw*(i + 0.5);
+      parts.push({ w: cw - 0.02, h: 0.12, d: D - 0.26, x: cx, y: 0.36, z: 0.08, m: M.cush });                     // seat cushion
+      parts.push({ w: cw - 0.04, h: 0.4, d: 0.14, x: cx, y: 0.62, z: -D/2 + 0.25, rx: -0.12, m: M.cush });       // back cushion
+    }
+    piece(n === 1 ? 'armchair' : 'sofa', x, y, z, yaw, parts); block(x, z, yaw, W, D);
+    const spots = []; for (let i = 0; i < n; i++) spots.push(-sw/2 + cw*(i + 0.5));
+    const fx = Math.sin(yaw), fz = Math.cos(yaw);
+    list.push({ name: n === 1 ? 'Kreslo' : 'Divan', x: x + fx*0.06, z: z + fz*0.06, yaw, top: y + 0.42, spots, lie: n >= 3 ? { len: sw } : null, back: 0.1 });
+  }
+  // a sun lounger: lying on it is the point; you can also sit on its edge
+  function lounger(x, y, z, yaw){
+    const L = 2.0, W = 0.72, parts = [];
+    for (const lx of [-W/2 + 0.05, W/2 - 0.05]) for (const lz of [-L/2 + 0.08, L/2 - 0.08]) parts.push({ w: 0.05, h: 0.3, d: 0.05, x: lx, y: 0.15, z: lz, m: M.dark });
+    parts.push({ w: W, h: 0.05, d: L, y: 0.31, m: M.wood }, { w: W - 0.06, h: 0.08, d: L - 0.08, y: 0.37, m: M.white }, { w: W - 0.16, h: 0.1, d: 0.32, y: 0.45, z: L/2 - 0.22, m: M.white });   // frame, mattress, pillow
+    piece('lounger', x, y, z, yaw, parts); block(x, z, yaw, W, L);
+    // yaw points to the pillow: you lie with your head there; sitting, you face out to the right
+    list.push({ name: 'Shezlong', x, z, yaw, top: y + 0.41, spots: [0], lie: { len: L - 0.2 }, lieOnly: true, sitYaw: yaw + Math.PI/2, back: -0.05 });
+  }
+  // a park bench: wooden slats on two cast-iron sides
+  function bench(x, y, z, yaw){
+    const W = 1.9, parts = [];
+    for (const sx of [-W/2 + 0.12, W/2 - 0.12]) parts.push({ w: 0.06, h: 0.44, d: 0.5, x: sx, y: 0.22, m: M.dark }, { w: 0.06, h: 0.42, d: 0.06, x: sx, y: 0.64, z: -0.22, rx: -0.15, m: M.dark });
+    for (let k = 0; k < 4; k++) parts.push({ w: W, h: 0.035, d: 0.1, y: 0.45, z: -0.18 + k*0.12, m: M.wood });
+    for (let k = 0; k < 2; k++) parts.push({ w: W, h: 0.1, d: 0.03, y: 0.62 + k*0.14, z: -0.25 - k*0.02, rx: -0.15, m: M.wood });
+    piece('bench', x, y, z, yaw, parts); block(x, z, yaw, W, 0.55);
+    const fx = Math.sin(yaw), fz = Math.cos(yaw);
+    list.push({ name: 'Skameyka', x: x + fx*0.02, z: z + fz*0.02, yaw, top: y + 0.47, spots: [-0.5, 0.5], lie: null, back: 0.02 });
+  }
+
+  // ---- the lounge in the park: a deck with a sofa, two armchairs, a loveseat, a coffee table and two loungers ----
+  {
+    const { x: lx, z: lz, hw, hd } = LOUNGE, top = G + 0.14;
+    const deck = B.MeshBuilder.CreateBox('loungeDeck', { width: hw*2, height: 0.14, depth: hd*2 }, scene);
+    deck.position.set(lx, G + 0.07, lz); deck.material = M.deck; deck.receiveShadows = true; deck.isPickable = false;
+    const cx = lx - 1.2;                                                     // the sitting group, west of the loungers
+    const rug = B.MeshBuilder.CreateBox('loungeRug', { width: 3.6, height: 0.01, depth: 3.0 }, scene); rug.position.set(cx, top + 0.006, lz); rug.material = M.rug; rug.isPickable = false; rug.receiveShadows = true;
+    sofa(cx, top, lz + 1.55, Math.PI, 3, M.sofa);                            // facing south over the table
+    sofa(cx, top, lz - 1.55, 0, 2, M.green);                                 // a loveseat across from it
+    sofa(cx - 1.85, top, lz, Math.PI/2, 1, M.green);                         // armchairs at the ends
+    sofa(cx + 1.85, top, lz, -Math.PI/2, 1, M.sofa);
+    piece('coffeeTable', cx, top, lz, 0, [{ w: 1.1, h: 0.04, d: 0.6, y: 0.4, m: M.glass }, { w: 1.0, h: 0.06, d: 0.5, y: 0.08, m: M.wood },
+      ...[[-0.48, -0.24], [0.48, -0.24], [-0.48, 0.24], [0.48, 0.24]].map(([a, b]) => ({ w: 0.05, h: 0.38, d: 0.05, x: a, z: b, y: 0.2, m: M.wood })),
+      { cyl: 1, d: 0.16, h: 0.12, x: 0.25, y: 0.48, m: M.white }, { cyl: 1, d: 0.06, h: 0.2, x: 0.25, y: 0.6, m: M.plant }]);
+    block(cx, lz, 0, 1.1, 0.6);
+    for (const dz of [-0.75, 0.75]) lounger(lx + 3.6, top, lz + dz*1.4, 0);  // two loungers side by side, pillows north
+    // a floor lamp and two planters at the corners
+    piece('loungeLamp', lx - hw + 0.5, top, lz + hd - 0.5, 0, [{ cyl: 1, d: 0.3, h: 0.04, y: 0.02, m: M.dark }, { cyl: 1, d: 0.04, h: 1.5, y: 0.77, m: M.dark }, { cyl: 1, d: 0.42, h: 0.34, y: 1.62, m: M.lamp }]);
+    for (const [px, pz] of [[lx + hw - 0.5, lz + hd - 0.5], [lx - hw + 0.5, lz - hd + 0.5], [lx + hw - 0.5, lz - hd + 0.5]])
+      piece('planter', px, top, pz, 0, [{ w: 0.6, h: 0.5, d: 0.6, y: 0.25, m: M.dark }, { cap: 1, r: 0.32, l: 0.9, y: 0.85, m: M.plant }]);
+  }
+  // ---- benches along the park's two paths, between the lamps, facing the path ----
+  for (const d of [25.5, 40.5]) for (const sg of [-1, 1]){
+    const side = ((d/15)|0) % 2 ? -3.75 : 3.75;
+    bench(parkC.x + sg*d, G, parkC.z + side, side > 0 ? Math.PI : 0);                       // on the east–west path
+    bench(parkC.x + side, G, parkC.z + sg*d, side > 0 ? -Math.PI/2 : Math.PI/2);            // on the north–south path
+  }
+  // ---- the cascade's stone benches (built with the fountain), facing the falls ----
+  for (const side of [-1, 1]) for (const bz of [-7, -1.5, 4]){
+    const bx = side*(bz < -5 ? 6.6 : bz < 0 ? 8.6 : 10.6);
+    list.push({ name: 'Tosh o‘rindiq', x: parkC.x + bx, z: parkC.z + bz, yaw: side > 0 ? -Math.PI/2 : Math.PI/2, top: G + 0.5, spots: [-0.65, 0.65], lie: { len: 2.5 }, back: 0.05 });
+  }
+
+  // ---- where each spot is ----
+  const right = yaw => ({ x: Math.cos(yaw), z: -Math.sin(yaw) });
+  function spotPos(st, i, mode){
+    const r = right(st.yaw), u = mode === 'lie' ? 0 : st.spots[i];
+    const f = { x: Math.sin(st.yaw), z: Math.cos(st.yaw) };
+    if (mode === 'lie'){                                   // the hips a little toward the feet end, on the cushions
+      const along = st.lieOnly ? f : r;                     // sofas: along their width, head to the right arm
+      return { x: st.x - along.x*0.12, z: st.z - along.z*0.12, y: st.top + 0.1, yaw: Math.atan2(along.x, along.z) };
+    }
+    if (st.lieOnly){ const sy = st.sitYaw, sf = { x: Math.sin(sy), z: Math.cos(sy) }; return { x: st.x + sf.x*0.12, z: st.z + sf.z*0.12, y: st.top + 0.09, yaw: sy }; }
+    return { x: st.x + r.x*u - f.x*st.back, z: st.z + r.z*u - f.z*st.back, y: st.top + 0.09, yaw: st.yaw };
+  }
+  const taken = (st, i) => [...OTHERS.values()].some(o => o.s && (o.s.mode === 'sit' || o.s.mode === 'lie') && Math.hypot(o.s.x - spotPos(st, i, 'sit').x, o.s.z - spotPos(st, i, 'sit').z) < 0.45);
+  // the nearest free spot within reach of the walker
+  function near(x, z){
+    let best = null, bd = 1.9;
+    for (const st of list){
+      if (Math.abs(st.x - x) > 4 || Math.abs(st.z - z) > 4) continue;
+      st.spots.forEach((u, i) => { const p = spotPos(st, i, 'sit'), d = Math.hypot(p.x - x, p.z - z); if (d < bd && !taken(st, i)){ bd = d; best = { st, i }; } });
+    }
+    return best;
+  }
+
+  // ---- the pose, on top of the idle animation ----
+  const D2R = Math.PI/180, BONES = ['pelvis', 'spine_01', 'spine_02', 'thigh_l', 'calf_l', 'foot_l', 'thigh_r', 'calf_r', 'foot_r', 'upperarm_l', 'lowerarm_l', 'upperarm_r', 'lowerarm_r', 'head'];
+  function bones(a){
+    if (a._sb) return a._sb;
+    const all = (a.node || a.root).getDescendants(false), b = {};
+    for (const n of BONES) b[n] = all.find(t => t.name.endsWith('_' + n) && !t.getTotalVertices);
+    return a._sb = b;
+  }
+  const _W = new B.Matrix(), _P = new B.Matrix(), _R = new B.Matrix(), _T = new B.Matrix(), _q = new B.Quaternion(), _s = new V3(), _t = new V3(), _v = new V3();
+  function fresh(n){ const chain = []; for (let p = n; p; p = p.parent) chain.push(p); for (let i = chain.length - 1; i >= 0; i--) chain[i].computeWorldMatrix(true); }
+  // turn a joint by ang about a world axis through the joint itself, keeping everything below attached
+  function turn(n, axis, ang){
+    if (!n || !ang) return;
+    fresh(n);
+    _W.copyFrom(n.getWorldMatrix()); const piv = _W.getTranslation();
+    B.Matrix.TranslationToRef(-piv.x, -piv.y, -piv.z, _T); B.Matrix.RotationAxisToRef(axis, ang, _R); _T.multiplyToRef(_R, _R);
+    B.Matrix.TranslationToRef(piv.x, piv.y, piv.z, _T); _R.multiplyToRef(_T, _R);
+    _W.multiplyToRef(_R, _W);
+    n.parent.getWorldMatrix().invertToRef(_P); _W.multiplyToRef(_P, _W);
+    _W.decompose(_s, _q, _t);
+    if (!n.rotationQuaternion) n.rotationQuaternion = new B.Quaternion();
+    n.rotationQuaternion.copyFrom(_q); n.position.copyFrom(_t); n.scaling.copyFrom(_s);
+    n.computeWorldMatrix(true);
+  }
+  const SG = -1;   // the sign that swings a leg forward about the body's right axis (checked in the browser)
+  // place a body so its hips are at hp, facing (sitting) or head toward (lying) yaw; w blends in the sit, wl the lie
+  function pose(a, hp, yaw, w, wl, lean){
+    const node = a.node || a.root, b = bones(a); if (!b.pelvis) return null;
+    const qs = B.Quaternion.RotationYawPitchRoll(yaw, 0, 0);
+    // lying: the body's up goes along the seat (toward yaw), its front to the sky
+    const up = new V3(Math.sin(yaw), 0, Math.cos(yaw)), fw = new V3(0, 1, 0), rt = V3.Cross(up, fw);
+    const ql = B.Quaternion.RotationQuaternionFromAxis(rt, up, fw);
+    if (!node.rotationQuaternion || !isFinite(node.rotationQuaternion.w)) node.rotationQuaternion = new B.Quaternion();
+    B.Quaternion.SlerpToRef(qs, ql, wl, node.rotationQuaternion);
+    if (!isFinite(node.position.x + node.position.y + node.position.z)) node.position.copyFrom(hp);
+    node.computeWorldMatrix(true);
+    const R = V3.TransformNormal(V3.Right(), node.getWorldMatrix()).normalize(), F = V3.TransformNormal(V3.Forward(), node.getWorldMatrix()).normalize();
+    const k = w*(1 - wl), kl = wl;
+    // hips and knees: a right angle sitting, nearly straight lying
+    for (const sd of ['l', 'r']){
+      turn(b['thigh_' + sd], R, SG*D2R*(88*k + 6*kl));
+      turn(b['thigh_' + sd], F, (sd === 'l' ? 1 : -1)*D2R*5*k);
+      turn(b['calf_' + sd], R, -SG*D2R*(92*k + 9*kl));
+      turn(b['foot_' + sd], R, SG*D2R*(6*k));
+      turn(b['upperarm_' + sd], R, SG*D2R*(16*k + 4*kl));
+      turn(b['lowerarm_' + sd], R, SG*D2R*(48*k + 14*kl));
+    }
+    turn(b.spine_01, R, -SG*D2R*lean*k);
+    // the hips onto the seat
+    fresh(b.pelvis); const p = b.pelvis.getAbsolutePosition();
+    if (!isFinite(p.x + p.y + p.z)){ window.__seatNaN = (window.__seatNaN || 0) + 1; return null; }
+    node.position.addInPlace(_v.copyFrom(hp).subtractInPlace(p)); node.computeWorldMatrix(true);
+    return { R, F };
+  }
+  function clearPose(a){ const node = a.node || a.root; node.rotationQuaternion = null; }
+
+  // ---- your own seat ----
+  const HEADY = /^Hair|^Brow|^Hat|^Glass|^Lens|^Eyes|^Sclera|^Beard|^Mustache/;
+  function headHidden(on){
+    const a = WALK.av; if (!a || !a.meshes) return;
+    for (const [n, ms] of Object.entries(a.meshes)) if (HEADY.test(n)) for (const m of ms) m.layerMask = on ? 0x10000000 : 0x0FFFFFFF;
+  }
+  function sit(st, i, mode){
+    const a = WALK.av; if (!a || WALK.seat) return;
+    const b = bones(a); fresh(b.pelvis);
+    const from = b.pelvis.getAbsolutePosition().clone();
+    mode = mode || 'sit';
+    WALK.seat = { st, i, mode, w: 0, wl: 0, from, fp: true, still: 0,
+      lims: [camera.lowerRadiusLimit, camera.upperRadiusLimit, camera.lowerBetaLimit, camera.upperBetaLimit], r: camera.radius };
+    WALK.speed = 0; WALK.jy = WALK.vy = 0;
+    view(true);
+    toast(mode === 'lie' ? `${st.name}da yotibsiz · E — turish · C — ko‘rinish` : `${st.name}da o‘tiribsiz · E — turish · C — ko‘rinish${st.lie ? ' · R — yotish' : ''}`);
+    bar();
+  }
+  function stand(){
+    const s = WALK.seat; if (!s) return;
+    const p = spotPos(s.st, s.i, 'sit'), yaw = s.st.lieOnly ? s.st.sitYaw : s.st.yaw, f = { x: Math.sin(yaw), z: Math.cos(yaw) };
+    let ok = null;
+    for (const dd of [0.85, 1.2, 1.6]){ const x = p.x + f.x*dd, z = p.z + f.z*dd; if (!walkBlocked(x, z)){ ok = { x, z }; break; } }
+    if (!ok) ok = { x: WALK.x, z: WALK.z };
+    WALK.x = ok.x; WALK.z = ok.z; WALK.y = walkGround(ok.x, ok.z); WALK.yaw = yaw;
+    clearPose(WALK.av); WALK.av.node.rotation.y = yaw;
+    headHidden(false);
+    [camera.lowerRadiusLimit, camera.upperRadiusLimit, camera.lowerBetaLimit, camera.upperBetaLimit] = s.lims;
+    camera.radius = Math.max(3.2, s.r || 4.6); camera.beta = 1.28; camera.alpha = Math.atan2(-Math.cos(yaw), -Math.sin(yaw)); WALK.camT = 0;
+    WALK.seat = null; bar();
+  }
+  function setMode(mode){
+    const s = WALK.seat; if (!s || s.mode === mode || (mode === 'lie' && !s.st.lie)) return;
+    s.mode = mode; view(s.fp); bar();
+  }
+  // first person: the camera at the eyes, turning on the spot; otherwise a view of you from a few metres
+  function view(fp){
+    const s = WALK.seat; if (!s) return;
+    s.fp = fp; headHidden(fp);
+    const lie = s.mode === 'lie', p = spotPos(s.st, s.i, s.mode);
+    if (fp){
+      camera.lowerRadiusLimit = camera.upperRadiusLimit = camera.radius = 0.03;
+      camera.lowerBetaLimit = lie ? 1.2 : 0.45; camera.upperBetaLimit = lie ? Math.PI - 0.02 : 2.6;
+      // look ahead (sitting) or up and a little over your feet (lying)
+      if (lie){ camera.alpha = Math.atan2(Math.cos(p.yaw), Math.sin(p.yaw)); camera.beta = Math.PI - 0.95; }
+      else { camera.alpha = Math.atan2(-Math.cos(p.yaw), -Math.sin(p.yaw)); camera.beta = Math.PI/2 + 0.08; }
+    } else {
+      camera.lowerRadiusLimit = 1.6; camera.upperRadiusLimit = 18; camera.lowerBetaLimit = 0.3; camera.upperBetaLimit = 1.66;
+      camera.radius = 3.4; camera.beta = 1.15; camera.alpha = Math.atan2(-Math.cos(p.yaw), -Math.sin(p.yaw)) + 0.6;
+    }
+    bar();
+  }
+  // every frame while seated (from walkUpdate)
+  function update(dt){
+    const s = WALK.seat, a = WALK.av; if (!s || !a) return;
+    s.w = Math.min(1, s.w + dt*2.4);
+    s.wl += ((s.mode === 'lie' ? 1 : 0) - s.wl)*Math.min(1, dt*3);
+    for (const [n, g] of Object.entries(a.groups)){ WALK.w[n] = n === 'idle' ? 1 : 0; g.weight = WALK.w[n]; }
+    // walking off: W, the arrow keys or the joystick held a moment
+    const moving = keys.has('w') || keys.has('arrowup') || keys.has('s') || keys.has('arrowdown') || Math.hypot(WALK.joy.x, WALK.joy.y) > 0.5;
+    s.still = moving ? s.still + dt : 0;
+    if (s.still > 0.25 && s.w >= 1){ stand(); return; }
+    const p = spotPos(s.st, s.i, s.mode), f = Math.min(1, dt*5);
+    // the hips glide onto the seat and the body turns to it (also between sitting and lying)
+    if (!s.hp){ s.hp = s.from.clone(); s.cy = WALK.av.node.rotation.y; }
+    s.hp.x += (p.x - s.hp.x)*f; s.hp.y += (p.y - s.hp.y)*f; s.hp.z += (p.z - s.hp.z)*f;
+    let dy = p.yaw - s.cy; while (dy > Math.PI) dy -= 2*Math.PI; while (dy < -Math.PI) dy += 2*Math.PI; s.cy += dy*f;
+    WALK.x = p.x; WALK.z = p.z; WALK.y = p.y - 0.95; WALK.yaw = p.yaw;
+    // the camera target (the eye in first person) is set after the pose, in applyPoses
+  }
+  const ease = t => t*t*(3 - 2*t);
+  // after the animations: put every seated body in its pose
+  function applyPoses(){
+    const s = WALK.seat;
+    if (s && WALK.av && WALK.on){
+      if (!s.hp) return;
+      const hp = s.hp, lean = s.st.name === 'Skameyka' || s.st.name === 'Tosh o‘rindiq' ? -4 : 7;
+      pose(WALK.av, hp, s.cy, ease(s.w), ease(s.wl), lean);
+      const b = bones(WALK.av); fresh(b.head);
+      const h = b.head.getAbsolutePosition(), node = WALK.av.node.getWorldMatrix();
+      const upv = V3.TransformNormal(V3.Up(), node).normalize(), fwv = V3.TransformNormal(V3.Forward(), node).normalize();
+      if (s.fp) camera.target.set(h.x + upv.x*0.085 + fwv.x*0.13, h.y + upv.y*0.085 + fwv.y*0.13, h.z + upv.z*0.085 + fwv.z*0.13);
+      else camera.target.set(hp.x, hp.y + 0.45, hp.z);
+    }
+    for (const o of OTHERS.values()){
+      if (!o.a || !o.s) continue;
+      const m = o.s.mode;
+      if (m === 'sit' || m === 'lie'){
+        o.sw = Math.min(1, (o.sw || 0) + 0.05); o.swl = (o.swl || 0) + ((m === 'lie' ? 1 : 0) - (o.swl || 0))*0.08;
+        pose(o.a, new V3(o.x, o.y, o.z), o.yaw, o.sw, ease(o.swl), 4);
+      } else if (o.sw){ o.sw = 0; o.swl = 0; clearPose(o.a); }
+    }
+  }
+  scene.onAfterAnimationsObservable.add(applyPoses);
+  // the small bar while seated: lie / sit, the view
+  function bar(){
+    const el = $('#seatBar'), s = WALK.seat; if (!el) return;
+    el.hidden = !s;
+    if (!s) return;
+    const lb = $('#seatLie'); lb.hidden = !s.st.lie; lb.textContent = s.mode === 'lie' ? '🪑 O‘tirish (R)' : '🛏 Yotish (R)';
+    $('#seatView').textContent = s.fp ? '🎥 Tashqaridan (C)' : '👁 Ko‘zim bilan (C)';
+  }
+  return { list, near, sit, stand, setMode, view, update, spotPos, casters: () => casts, bar, pose, bones };
+})();
+$('#seatLie').onclick = () => { const s = WALK.seat; if (s) SEATS.setMode(s.mode === 'lie' ? 'sit' : 'lie'); };
+$('#seatView').onclick = () => { const s = WALK.seat; if (s) SEATS.view(!s.fp); };
+window.addEventListener('keydown', e => {
+  if (!WALK.on || !WALK.seat || e.repeat || AVED.open) return;
+  const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+  const k = e.key.toLowerCase();
+  if (k === 'r'){ e.preventDefault(); SEATS.setMode(WALK.seat.mode === 'lie' ? 'sit' : 'lie'); }
+  if (k === 'c'){ e.preventDefault(); SEATS.view(!WALK.seat.fp); }
+});
+
 // =================== WALKING ===================
 // "Piyoda yurish": a person appears where you look; W/S (or the joystick) walks, A/D turns, Shift runs; the camera
 // follows from behind and can be swung round by dragging. Buildings and water stop you; you step up kerbs.
@@ -4603,7 +4940,7 @@ const PAD_HALF = (P - 0.6)/2;
 function walkGround(x, z){
   let y = (x > X0 - RD && x < X0 + W + RD && z > Z0 - RD && z < Z0 + D + RD) ? 0.05 : -0.02;   // the road sheet, else the plain
   if (x > parkMin.x && x < parkMax.x && z > parkMin.z && z < parkMax.z)
-    return (Math.abs(x - parkC.x) < 2.5 || Math.abs(z - parkC.z) < 2.5) ? 0.36 : 0.32;
+    return (Math.abs(x - parkC.x) < 2.5 || Math.abs(z - parkC.z) < 2.5) ? 0.36 : (Math.abs(x - LOUNGE.x) < LOUNGE.hw && Math.abs(z - LOUNGE.z) < LOUNGE.hd) ? 0.46 : 0.32;
   const gx = Math.floor((x - X0)/PITCH), gz = Math.floor((z - Z0)/PITCH);
   if (gx >= 0 && gz >= 0 && gx < GX && gz < GZ){
     const lx = x - blockX(gx), lz = z - blockZ(gz);
@@ -4791,6 +5128,7 @@ async function walkUseAvatar(cfg){
 function walkExit(){
   if (!WALK.on) return;
   if (DRIVE.on){ DRIVE.v = 0; exitCar(); }
+  if (WALK.seat) SEATS.stand();
   PLAY.hideAll();
   if (WALK.inside){ WALK.inside = null; $('#inside').hidden = true; }
   if (DLR.door) DLR.door.scaling.z = 1;
@@ -4810,6 +5148,7 @@ function walkUpdate(dt){
   // the showroom's glass doors slide open as you come up to them
   if (DLR.door && DLR.box){ const b = DLR.box, near = Math.hypot(WALK.x - b.SX0, WALK.z - b.cz) < 4.5; DLR.door.scaling.z += ((near ? 0.04 : 1) - DLR.door.scaling.z)*Math.min(1, dt*6); }
   if (WALK.inside){ camera.target.set(WALK.x, WALK.y + 1.5, WALK.z); return; }
+  if (WALK.seat){ SEATS.update(dt); PLAY.tick(dt); return; }      // sitting or lying: the pose and the camera come after the animations
   let f = 0, turn = 0, jx = 0, jz = 0;
   if (keys.has('w') || keys.has('arrowup')) f += 1; if (keys.has('s') || keys.has('arrowdown')) f -= 1;
   if (keys.has('a') || keys.has('arrowleft')) turn -= 1; if (keys.has('d') || keys.has('arrowright')) turn += 1;   // + yaw turns right
@@ -5978,11 +6317,14 @@ const PLAY = {
   near(){
     if (DRIVE.on) return DRIVE.anim ? null : { kind: 'exit', label: '🚪 Mashinadan tushish (Enter)' };
     if (WALK.inside || this.dlg) return null;
+    if (WALK.seat) return { kind: 'stand', label: '⬆ Turish (E)' };
     let best = null, bd = 3.2;
     for (const n of Object.values(this.npcs)){ const d = Math.hypot(n.x - WALK.x, n.z - WALK.z); if (d < bd){ bd = d; best = n; } }
     if (best) return { kind: 'talk', npc: best, label: `💬 ${best.name} bilan gaplashish` };
     const car = nearestCar(WALK.x, WALK.z, 3.4);
     if (car) return { kind: 'car', car, label: '🚗 Mashina haydash (Enter)' };
+    const seat = SEATS.near(WALK.x, WALK.z);
+    if (seat) return { kind: 'sit', seat, label: seat.st.lieOnly ? `🛏 ${seat.st.name}da yotish (E)` : `🪑 ${seat.st.name}ga o‘tirish (E)` };
     return null;
   },
   action(){
@@ -5991,6 +6333,8 @@ const PLAY = {
     if (n.kind === 'exit') exitCar();
     else if (n.kind === 'car') enterCar(n.car);
     else if (n.kind === 'talk') this.talk(n.npc);
+    else if (n.kind === 'sit') SEATS.sit(n.seat.st, n.seat.i, n.seat.st.lieOnly ? 'lie' : 'sit');
+    else if (n.kind === 'stand') SEATS.stand();
   },
   talk(npc){
     const s = this.step();
@@ -6210,6 +6554,7 @@ function presenceSend(dt){
   presT -= dt; if (presT > 0) return; presT = 0.16;
   const drive = DRIVE.on, dto = drive && DRIVE.node && DRIVE.node.metadata && DRIVE.node.metadata.dto;
   const msg = drive ? { type: 'pos', x: DRIVE.x, y: DRIVE.node.position.y, z: DRIVE.z, yaw: DRIVE.h, mode: 'drive', speed: DRIVE.v, car: dto ? { model: dto.model, color: dto.color } : null }
+                    : WALK.seat && WALK.seat.hp ? { type: 'pos', x: WALK.seat.hp.x, y: WALK.seat.hp.y, z: WALK.seat.hp.z, yaw: WALK.seat.cy, mode: WALK.seat.mode, speed: 0 }
                     : { type: 'pos', x: WALK.x, y: WALK.y, z: WALK.z, yaw: WALK.yaw, mode: 'walk', speed: WALK.inside ? 0 : WALK.speed };
   WSC.send(JSON.stringify(msg)); presWas = true;
 }
@@ -6234,11 +6579,12 @@ function updateOthers(dt){
     }
     if (o.a){
       o.a.root.setEnabled(near && !driving);
-      o.a.root.position.set(o.x, o.y, o.z); o.a.root.rotation.y = o.yaw;
-      const sp = Math.abs(o.s.speed), wr = clamp((sp - 1.7)/2.2, 0, 1), wi = clamp(1 - sp/0.9, 0, 1);
+      const seated = o.s.mode === 'sit' || o.s.mode === 'lie';
+      if (!seated){ o.a.root.position.set(o.x, o.y, o.z); o.a.root.rotation.y = o.yaw; }     // seated: SEATS puts the hips on the seat
+      const sp = seated ? 0 : Math.abs(o.s.speed), wr = clamp((sp - 1.7)/2.2, 0, 1), wi = clamp(1 - sp/0.9, 0, 1);
       const tgt = { idle: wi, walk: (1 - wi)*(1 - wr), run: (1 - wi)*wr };
-      for (const [n, g] of Object.entries(o.a.groups)){ o.w[n] += (tgt[n] - o.w[n])*Math.min(1, dt*8); g.weight = o.w[n]; }
-      gaitPlay(o.a, o, sp, dt, o.k, o.s.speed < 0, false);
+      for (const [n, g] of Object.entries(o.a.groups)){ o.w[n] += (tgt[n] - o.w[n])*Math.min(1, dt*8); g.weight = seated ? (n === 'idle' ? 1 : 0) : o.w[n]; }
+      if (!seated) gaitPlay(o.a, o, sp, dt, o.k, o.s.speed < 0, false);
     }
     // their car, while they drive
     const ck = driving ? (o.s.carModel || 'tracker') + (o.s.carColor || '#f2f3f1') : null;
@@ -6253,7 +6599,7 @@ function updateOthers(dt){
     // name tag
     const show = near && dist < 220 && o.nick && !document.body.classList.contains('hero');
     if (!show){ if (o.el.style.display !== 'none') o.el.style.display = 'none'; continue; }
-    _wp.set(o.x, o.y + (driving ? 2.3 : 2.15), o.z);
+    _wp.set(o.x, o.y + (driving ? 2.3 : o.s.mode === 'sit' ? 1.15 : o.s.mode === 'lie' ? 0.6 : 2.15), o.z);
     V3.ProjectToRef(_wp, B.Matrix.IdentityReadOnly, tm, vp, _proj);
     const sx = _proj.x*k, sy = _proj.y*k;
     if (_proj.z < 0 || _proj.z > 1 || sx < -80 || sx > W_ + 80 || sy < -40 || sy > H_ + 40){ o.el.style.display = 'none'; continue; }
@@ -6744,6 +7090,27 @@ function hideBuilding(p){
 // Every 250 ms the nearest labels are picked and those that would overlap a nearer one are dropped,
 // so a far view of the whole city stays readable; own plots and the selected plot always win.
 const LBL = { on:true, max:140, px:26 };
+// which names float over the city: places (Port, Aeroport …), buildings with their owners, people. Saved in this browser.
+const NAMES = (() => {
+  let v = { places: true, owners: true, people: true };
+  try { Object.assign(v, JSON.parse(localStorage.getItem('susambil_names') || '{}')); } catch (_){}
+  const save = () => { try { localStorage.setItem('susambil_names', JSON.stringify(v)); } catch (_){} };
+  function sync(){
+    LBL.on = v.owners; lblTimer = 0;
+    document.body.classList.toggle('noPlaces', !v.places); document.body.classList.toggle('noPeople', !v.people);
+    const all = v.places && v.owners && v.people, none = !v.places && !v.owners && !v.people;
+    document.querySelectorAll('.lblBtn').forEach(b => { b.classList.toggle('off', none); b.title = none ? 'Nomlar yashirilgan (N)' : 'Nomlar (N)'; });
+    document.querySelectorAll('#lblPop [data-lbl]').forEach(c => { c.checked = v[c.dataset.lbl]; });
+    const t = $('#lblToggle'); if (t) t.checked = v.owners;
+    return all;
+  }
+  return {
+    get: k => v[k],
+    set(k, on){ v[k] = !!on; save(); sync(); },
+    all(on){ v = { places: !!on, owners: !!on, people: !!on }; save(); sync(); },
+    sync,
+  };
+})();
 const lblLayer = document.createElement('div'); lblLayer.id = 'labels'; document.body.insertBefore(lblLayer, document.getElementById('top'));
 const labelY = p => 0.42 + (p.tpl && T[p.vkey] ? T[p.vkey].height : 0) + 2.5;
 const TG_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#2AABEE"/><path d="M5.5 11.8l11-4.3c.5-.2 1 .1.8.9l-1.9 8.8c-.1.6-.5.8-1 .5l-2.8-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-2.9 5.3-4.8c.2-.2 0-.3-.3-.1l-6.6 4.1-2.8-.9c-.6-.2-.6-.6.1-.8z" fill="#fff"/></svg>';
@@ -6836,6 +7203,29 @@ for (const pl of PLACES){
   const el = document.createElement('div'); el.className = 'plbl'; el.innerHTML = pl.icon + '<span>' + pl.name + '</span>';
   el.addEventListener('pointerdown', e => e.stopPropagation()); el.onclick = () => goPlace(pl);
   lblLayer.appendChild(el); pl.el = el;
+}
+// the names popover (🏷): each kind on its own, or all at once; N toggles everything
+{
+  const pop = $('#lblPop');
+  const open = (on, from) => {
+    pop.hidden = !on; document.querySelectorAll('.lblBtn').forEach(b => b.setAttribute('aria-expanded', String(on)));
+    if (on){
+      const r = from && from.getBoundingClientRect();
+      if (r && r.width){ pop.style.left = clamp(r.left + r.width/2, 160, innerWidth - 160) + 'px'; pop.style.top = (r.bottom + 10 > innerHeight - 260 ? Math.max(10, r.top - 250) : r.bottom + 10) + 'px'; }
+      const c = pop.querySelector('input'); if (c) c.focus();
+    } else if (from && from.focus) from.focus();
+  };
+  document.querySelectorAll('.lblBtn').forEach(b => b.onclick = e => { e.stopPropagation(); open(pop.hidden, b); });
+  pop.addEventListener('pointerdown', e => e.stopPropagation());
+  pop.querySelectorAll('[data-lbl]').forEach(c => c.onchange = () => NAMES.set(c.dataset.lbl, c.checked));
+  pop.querySelectorAll('[data-lblall]').forEach(b => b.onclick = () => NAMES.all(b.dataset.lblall === '1'));
+  window.addEventListener('pointerdown', () => { if (!pop.hidden) open(false); });
+  window.addEventListener('keydown', e => {
+    const t = e.target; if (t && (t.tagName === 'INPUT' && t.type !== 'checkbox' || t.tagName === 'TEXTAREA')) return;
+    if (e.key === 'Escape' && !pop.hidden){ e.stopImmediatePropagation(); open(false, document.querySelector(WALK.on ? '#walkLbl' : '#lblBtn')); }
+    else if ((e.key === 'n' || e.key === 'N') && !e.repeat && !e.ctrlKey && !e.metaKey && !AVED.open){ const any = NAMES.get('places') || NAMES.get('owners') || NAMES.get('people'); NAMES.all(!any); toast(any ? 'Nomlar yashirildi (N — qaytarish)' : 'Nomlar ko‘rsatildi'); }
+  }, true);
+  NAMES.sync();
 }
 document.getElementById('goPort').onclick = () => goPlace(PLACES[0]);
 document.getElementById('goAir').onclick = () => goPlace(PLACES[1]);
@@ -7266,7 +7656,9 @@ function openSettings(){
     <div class="seg" id="qseg">${['auto','low','medium','high','ultra'].map(q=>`<button data-q="${q}" class="${S.quality===q?'on':''}">${QNAMES[q]}</button>`).join('')}</div>
     <div class="lbl2" style="margin-bottom:6px">Vaqt: <span id="hrs">${clockStr()}</span></div>
     <input type="range" id="timeR" min="0" max="23.99" step="0.05" value="${S.hours}">
-    <label class="chk" style="margin:0 0 10px"><input type="checkbox" id="lblToggle" ${LBL.on?'checked':''}> Bino ustida egalarning nomlari</label>
+    <label class="chk" style="margin:0 0 10px"><input type="checkbox" id="plToggle" ${NAMES.get('places')?'checked':''}> Joy nomlari (Port, Aeroport, Avtosalon …)</label>
+    <label class="chk" style="margin:0 0 10px"><input type="checkbox" id="lblToggle" ${LBL.on?'checked':''}> Bino ustida nomlar va egalari</label>
+    <label class="chk" style="margin:0 0 10px"><input type="checkbox" id="ppToggle" ${NAMES.get('people')?'checked':''}> Odamlar ustidagi nomlar</label>
     ${API.on && API.me && API.me.telegram ? `<label class="chk" style="margin:0 0 14px"><input type="checkbox" id="tgToggle" ${API.me.showTelegram?'checked':''}> Mening Telegram nikim (@${esc(API.me.telegram)}) boshqalarga ko‘rinsin</label>` : ''}
     <div class="lbl2" style="margin-bottom:6px">Vaqt tezligi</div>
     <div class="seg" id="sseg">${[[0,'To‘xtatish'],[1,'1× (kun = 24 daq)'],[10,'10×']].map(([v,l])=>`<button data-s="${v}" class="${sp===v?'on':''}">${l}</button>`).join('')}</div>
@@ -7277,7 +7669,9 @@ function openSettings(){
   body.querySelectorAll('[data-s]').forEach(el=>el.onclick=()=>{ S.speed=+el.dataset.s; openSettings(); });
   $('#avatarBtn').onclick = async ()=>{ if (API.on && !(await ensureLogin())) return; closeSheet(); const c = await AVED.start(); if (c && WALK.on) walkUseAvatar(c); };
   if ($('#logoutBtn')) $('#logoutBtn').onclick = async ()=>{ try { await api('POST','/api/auth/logout'); } catch(_){} location.reload(); };
-  $('#lblToggle').onchange = e=>{ LBL.on = e.target.checked; lblTimer = 0; };
+  $('#lblToggle').onchange = e=>NAMES.set('owners', e.target.checked);
+  $('#plToggle').onchange = e=>NAMES.set('places', e.target.checked);
+  $('#ppToggle').onchange = e=>NAMES.set('people', e.target.checked);
   if ($('#tgToggle')) $('#tgToggle').onchange = async e=>{
     try { await api('POST','/api/me/privacy',{ showTelegram: e.target.checked }); await refreshMe(); toast(e.target.checked ? 'Telegram nikingiz ko‘rinadi' : 'Telegram nikingiz yashirildi, o‘rniga o‘yin niki chiqadi'); }
     catch(err){ toast(err.message); e.target.checked = !e.target.checked; } };
@@ -7287,7 +7681,7 @@ function openSettings(){
 // ---------- quality ----------
 let shadowGen = null, pipeline = null, glow = null, ssao = null;
 const casters = () => {
-  const list = [...humanCasters(), ...treeCasters(), ...poles.meshes(), ...CASCADE.parts, ...[...CARS.values()].flatMap(c => c.node ? c.node.getChildMeshes() : []), ...DLR.casters()];
+  const list = [...humanCasters(), ...treeCasters(), ...poles.meshes(), ...CASCADE.parts, ...[...CARS.values()].flatMap(c => c.node ? c.node.getChildMeshes() : []), ...DLR.casters(), ...SEATS.casters()];
   for (const t of Object.values(T)) for (const pt of t.parts) list.push(pt.mesh);
   return list;
 };
@@ -7704,7 +8098,7 @@ scene.onBeforeRenderObservable.add(()=>{
   if (S.autoOrbit) orbitBy(dt*0.35);
   keyboard(dt);
   if (!WALK.on) camera.target.y = 0;
-  camera.minZ = WALK.on ? 0.08 : clamp(camera.radius*0.015, 0.5, 30);   // depth precision: no flicker of road marks far away
+  camera.minZ = WALK.on ? (WALK.seat && WALK.seat.fp ? 0.03 : 0.08) : clamp(camera.radius*0.015, 0.5, 30);   // depth precision: no flicker of road marks far away
   updateLabels(dt); updatePlaces();
   // selector pulse
   if (selector.isEnabled()){ const s = 1 + Math.sin(now/220)*0.03; selector.scaling.set(s,1,s); mats.sel.emissiveColor = hex('#2fb5a3').scale(0.6+0.4*Math.sin(now/220)); }
@@ -8036,7 +8430,7 @@ setTimeout(()=>{ const l=$('#loader'); if (l && !l.classList.contains('hide')){ 
 engine.runRenderLoop(()=>{ if (!MAP.skip()) scene.render(); });
 window.addEventListener('resize', ()=>engine.resize());
 document.addEventListener('visibilitychange', ()=>{ if (document.hidden) engine.stopRenderLoop(); else { last = performance.now(); engine.runRenderLoop(()=>{ if (!MAP.skip()) scene.render(); }); } });
-window.__mahalla = { DRIFT, RACE, LAPS, driveUpdate, RW, CARFX, parkC, CASCADE, walkGround, MAP, trafficNear, DROPPED, CHAT, OTHERS, presenceMessage, LAMP_XZ, PLAY, DRIVE, QUESTS, enterCar, exitCar, nearestCar, GP, AVED, AVSTORE, AVATAR, avClean, PORTOPS, plotFoot, buildingAt, plots, bpos, KMT, RDS, CAR_MODELS_ALL: CAR_MODELS, DLR, HUMAN, humanLoad, WALK, walkEnter, walkExit, walkBlocked, keys, stopFly: () => { fly = null; }, makeCar, CAR_MODELS, showPlot, refreshPlot, buildDrive, CARS, setCars, placeCars, startDrive, updateDrives, carLOD, onRiverRoad, cityRoute, newTrip, people, updatePeople, planes, updateFlights, cars, updateCars, plotAtPoint, scene, engine, plots, S, applyQuality, camera, T, vel, setLabel, addBuilding, paintPad, LM_KEYS, getVariant, flushBuffers };
+window.__mahalla = { SEATS, NAMES, DRIFT, RACE, LAPS, driveUpdate, RW, CARFX, parkC, CASCADE, walkGround, MAP, trafficNear, DROPPED, CHAT, OTHERS, presenceMessage, LAMP_XZ, PLAY, DRIVE, QUESTS, enterCar, exitCar, nearestCar, GP, AVED, AVSTORE, AVATAR, avClean, PORTOPS, plotFoot, buildingAt, plots, bpos, KMT, RDS, CAR_MODELS_ALL: CAR_MODELS, DLR, HUMAN, humanLoad, WALK, walkEnter, walkExit, walkBlocked, keys, stopFly: () => { fly = null; }, makeCar, CAR_MODELS, showPlot, refreshPlot, buildDrive, CARS, setCars, placeCars, startDrive, updateDrives, carLOD, onRiverRoad, cityRoute, newTrip, people, updatePeople, planes, updateFlights, cars, updateCars, plotAtPoint, scene, engine, plots, S, applyQuality, camera, T, vel, setLabel, addBuilding, paintPad, LM_KEYS, getVariant, flushBuffers };
 })();
 </script>
 </body>

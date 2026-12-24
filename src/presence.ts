@@ -12,12 +12,12 @@ import { isCleanText } from './nickname.js';
  * nothing is stored. Positions are clamped and rate-limited, so one client cannot flood the others.
  */
 export type Player = { id: number; nick: string; avatar: Avatar | null; x: number; y: number; z: number; yaw: number;
-  mode: 'walk' | 'drive'; speed: number; car: { model: string; color: string } | null; t: number; sock: WebSocket };
+  mode: 'walk' | 'drive' | 'sit' | 'lie'; speed: number; car: { model: string; color: string } | null; t: number; sock: WebSocket };
 
 const num = (lo: number, hi: number) => z.number().finite().min(lo).max(hi);
 const posMsg = z.object({
   type: z.literal('pos'), x: num(-6000, 6000), y: num(-20, 200), z: num(-6000, 6000), yaw: num(-1000, 1000),
-  mode: z.enum(['walk', 'drive']), speed: num(-100, 100),           // cars reach 300 km/h (83 m/s) with nitro
+  mode: z.enum(['walk', 'drive', 'sit', 'lie']), speed: num(-100, 100),           // cars reach 300 km/h (83 m/s) with nitro
   car: z.object({ model: z.string().max(24), color: z.string().regex(/^#[0-9a-fA-F]{6}$/) }).nullable().optional(),
 });
 
